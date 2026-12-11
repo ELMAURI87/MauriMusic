@@ -14,6 +14,7 @@ data class YouTubeClient(
     val osName: String? = null,
     val deviceMake: String? = null,
     val deviceModel: String? = null,
+    val androidSdkVersion: Int? = null,
 ) {
     fun toContext(locale: YouTubeLocale, visitorData: String?) = Context(
         client = Context.Client(
@@ -26,6 +27,7 @@ data class YouTubeClient(
             osName = osName,
             deviceMake = deviceMake,
             deviceModel = deviceModel,
+            androidSdkVersion = androidSdkVersion,
         )
     )
 
@@ -36,18 +38,32 @@ data class YouTubeClient(
         private const val USER_AGENT_ANDROID = "com.google.android.youtube/21.03.38 (Linux; U; Android 11) gzip"
         private const val USER_AGENT_ANDROID_MUSIC = "com.google.android.apps.youtube.music/7.27.52 (Linux; U; Android 11) gzip"
         private const val USER_AGENT_IOS = "com.google.ios.youtube/21.03.1 (iPhone16,2; U; CPU iOS 18_1_0 like Mac OS X;)"
-        private const val USER_AGENT_VISIONOS = "com.google.ios.youtube/1.02 (RealityDevice17,1; U; visionOS 2_3)"
+        private const val USER_AGENT_VISIONOS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
+        private const val USER_AGENT_ANDROID_VR = "com.google.android.apps.youtube.vr.oculus/1.61.48 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip"
 
         val VISIONOS = YouTubeClient(
             clientName = "VISIONOS",
             clientVersion = "1.02",
             api_key = "AIzaSyC9XL3ZjWddXya6X74dJoCTL-WEYFDNX3",
             userAgent = USER_AGENT_VISIONOS,
-            osVersion = "2.3.21O5565d",
+            osVersion = "26.5.23O471",
             clientId = "101",
             osName = "visionOS",
             deviceMake = "Apple",
             deviceModel = "RealityDevice17,1",
+        )
+
+        val ANDROID_VR = YouTubeClient(
+            clientName = "ANDROID_VR",
+            clientVersion = "1.61.48",
+            api_key = "AIzaSyA8eiZmM1FaDVjRy-df2KTyQ_vz_yYM39w",
+            userAgent = USER_AGENT_ANDROID_VR,
+            osVersion = "12L",
+            clientId = "28",
+            osName = "Android",
+            deviceMake = "Oculus",
+            deviceModel = "Quest 3",
+            androidSdkVersion = 32,
         )
 
         val ANDROID_MUSIC = YouTubeClient(

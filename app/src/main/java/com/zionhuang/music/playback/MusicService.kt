@@ -668,12 +668,15 @@ class MusicService : MediaLibraryService(),
             val format =
                 if (playedFormat != null) {
                     playerResponse.streamingData?.adaptiveFormats?.find {
-                        // Use itag to identify previously played format
-                        it.itag == playedFormat.itag
-                    }
+                        // Use itag to identify previously played format,
+                        // but only if it carries a playable URL
+                        it.itag == playedFormat.itag && !it.url.isNullOrBlank()
+                    } ?: playerResponse.streamingData?.adaptiveFormats
+                        ?.filter { it.isAudio && !it.url.isNullOrBlank() }
+                        ?.maxByOrNull { it.bitrate }
                 } else {
                     playerResponse.streamingData?.adaptiveFormats
-                        ?.filter { it.isAudio }
+                        ?.filter { it.isAudio && !it.url.isNullOrBlank() }
                         ?.maxByOrNull {
                             it.bitrate * when (audioQuality) {
                                 AudioQuality.AUTO -> if (connectivityManager.isActiveNetworkMetered) -1 else 1
@@ -689,19 +692,21 @@ class MusicService : MediaLibraryService(),
                         id = mediaId,
                         itag = format.itag,
                         mimeType = format.mimeType.split(";")[0],
-                        codecs = format.mimeType.split("codecs=")[1].removeSurrounding("\""),
+                        codecs = format.mimeType.substringAfter("codecs=", "").removeSurrounding("\""),
                         bitrate = format.bitrate,
                         sampleRate = format.audioSampleRate,
-                        contentLength = format.contentLength!!,
+                        contentLength = format.contentLength ?: 0L,
                         loudnessDb = playerResponse.playerConfig?.audioConfig?.loudnessDb
                     )
                 )
             }
             scope.launch(Dispatchers.IO) { recoverSong(mediaId, playerResponse) }
 
-            songUrlCache[mediaId] = format.url!! to
-                (System.currentTimeMillis() + playerResponse.streamingData!!.expiresInSeconds * 1000L)
-            dataSpec.withUri(format.url!!.toUri()).subrange(dataSpec.uriPositionOffset, CHUNK_LENGTH)
+            val streamUrl = format.url?.takeIf { it.isNotBlank() }
+                ?: throw PlaybackException(getString(R.string.error_no_stream), null, ERROR_CODE_NO_STREAM)
+            songUrlCache[mediaId] = streamUrl to
+                (System.currentTimeMillis() + (playerResponse.streamingData?.expiresInSeconds ?: 0) * 1000L)
+            dataSpec.withUri(streamUrl.toUri()).subrange(dataSpec.uriPositionOffset, CHUNK_LENGTH)
         }
     }
 

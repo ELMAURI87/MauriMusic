@@ -107,3 +107,54 @@ Arreglo en **0.5.10-mauri.6** (versionCode 32), eliminación completa y reversib
   poner el secreto real `GOOGLE_SERVICES` y quitar este arreglo.
 
 - Nota mauri.6: al quitar Firebase, `TranslationHelper` (ML Kit) perdió la dependencia transitiva `kotlinx-coroutines-play-services` (`kotlinx.coroutines.tasks.await`); se añadió explícita en `fullImplementation`.
+
+## mauri.7: reproducción NPE y firma debug estable (2026-12-12)
+
+Mauricio buscó en mauri.6, encontró «Punto Y Aparte» de Tego Calderón, pero al
+reproducir salía «ERROR_CODE_IO_UNSPECIFIED: Source error: Unexpected
+NullPointerException» en 0:00.
+
+Causa: `YouTube.player()` aceptaba la primera respuesta con estado OK aunque
+sus formatos de audio no trajeran URL (formatos SABR / con PO token llevan
+`url == null`). Después `MusicService` hacía `format.url!!` (y
+`contentLength!!`) y ExoPlayer mostraba el NPE como error de fuente.
+Comprobado contra la API real el 2026-12-12: VISIONOS e IOS devuelven URLs
+directas; ANDROID_MUSIC pide login; otros clientes pueden dar OK sin URL.
+
+Arreglo en **0.5.10-mauri.7** (versionCode 33):
+- `YouTube.player()`: solo se acepta una respuesta OK con al menos un formato
+  de audio con URL directa; los formatos sin URL se descartan de la respuesta.
+  Orden de clientes: VISIONOS, ANDROID_VR (nuevo, 1.61.48), IOS,
+  ANDROID_MUSIC (con login si hay cookie), ANDROID, y TVHTML5+Piped de reserva.
+  Si ningún cliente da stream, se devuelve la última respuesta para mostrar
+  su motivo, sin NPE.
+- VISIONOS actualizado a la identidad que hoy devuelve URLs directas sin PO
+  token: User-Agent Safari y osVersion 26.5.23O471. `Context` gana
+  `androidSdkVersion` para ANDROID_VR.
+- `MusicService`: nunca elige un formato sin URL (ni por itag guardado),
+  `contentLength` y codecs sin `!!`, y error claro «sin stream» si no hay URL.
+
+### Firma: cada compilación firmaba distinto; ahora estable
+
+Huellas SHA-256 del certificado de las APK entregadas (todas «Android Debug»
+generadas al vuelo en GitHub, cada una distinta, por eso Android no dejaba
+instalar encima sin desinstalar):
+
+- mauri.3: `f90dcc394f7acbf47938d2a2629f7211cf04de606498161c8a56d727959bdf37`
+- mauri.4: `95d39dd7e67053a5e377887a46d5f721c22ec57ab941960bea6dcb3403ac60d8`
+- mauri.5: `c7895ad8d9d30ea635cb407f0f28f7cd9c625e916b41702810a0734e5859e166`
+- mauri.6: `c4aa0e9921da38dffc16f2ffdf4a86e52e99039f50e06527b86ac2191439a281`
+
+Desde mauri.7 hay keystore debug propio del proyecto:
+`app/maurimusic-debug.jks` (alias `maurimusic-debug`, contraseña
+`maurimusic-debug`, CN=MauriMusic Debug, O=Mauricio Flores, C=ES, RSA 2048,
+10.000 días), configurado en `signingConfigs.debug` de `app/build.gradle.kts`.
+Es firma **debug**, no una clave de producción; no usarla para publicar.
+Huella SHA-256 estable:
+`951dc8599f6178e11ccb5458b95008fbeb0321d7a6c355af76dc03629f068dd8`
+
+Consecuencia: mauri.7 **no** se instala encima de mauri.6 (firma distinta):
+hay que desinstalar la MauriMusic Debug anterior **una sola vez** e instalar
+mauri.7. Desde mauri.7 en adelante todas comparten firma y se instalan encima
+sin desinstalar, conservando datos y ajustes. No borrar ni regenerar
+`app/maurimusic-debug.jks`: si se pierde, vuelve el problema.

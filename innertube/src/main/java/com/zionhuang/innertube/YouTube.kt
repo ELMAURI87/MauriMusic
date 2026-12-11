@@ -15,6 +15,7 @@ import com.zionhuang.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedC
 import com.zionhuang.innertube.models.YouTubeClient
 import com.zionhuang.innertube.models.YouTubeClient.Companion.ANDROID
 import com.zionhuang.innertube.models.YouTubeClient.Companion.ANDROID_MUSIC
+import com.zionhuang.innertube.models.YouTubeClient.Companion.ANDROID_VR
 import com.zionhuang.innertube.models.YouTubeClient.Companion.IOS
 import com.zionhuang.innertube.models.YouTubeClient.Companion.TVHTML5
 import com.zionhuang.innertube.models.YouTubeClient.Companion.VISIONOS
@@ -437,41 +438,57 @@ object YouTube {
             innerTube.player(client, videoId, playlistId, setLogin).body<PlayerResponse>()
         }.getOrNull()
 
-        var playerResponse: PlayerResponse? = tryPlayer(VISIONOS)
-        if (playerResponse?.playabilityStatus?.status == "OK") {
-            return@runCatching playerResponse
-        }
-        playerResponse = tryPlayer(ANDROID_MUSIC) ?: playerResponse
-        if (playerResponse?.playabilityStatus?.status != "OK" && this.cookie != null) {
-            playerResponse = tryPlayer(ANDROID_MUSIC, setLogin = true) ?: playerResponse
-        }
-        if (playerResponse?.playabilityStatus?.status == "OK") {
-            return@runCatching playerResponse
-        }
-        playerResponse = tryPlayer(ANDROID) ?: playerResponse
-        if (playerResponse?.playabilityStatus?.status == "OK") {
-            return@runCatching playerResponse
-        }
-        playerResponse = tryPlayer(IOS) ?: playerResponse
-        if (playerResponse?.playabilityStatus?.status == "OK") {
-            return@runCatching playerResponse
-        }
-        val safePlayerResponse = tryPlayer(TVHTML5)
-        if (safePlayerResponse == null || safePlayerResponse.playabilityStatus.status != "OK") {
-            return@runCatching playerResponse ?: throw IllegalStateException("No YouTube player response")
-        }
-        val audioStreams = innerTube.pipedStreams(videoId).body<PipedResponse>().audioStreams
-        safePlayerResponse.copy(
-            streamingData = safePlayerResponse.streamingData?.copy(
-                adaptiveFormats = safePlayerResponse.streamingData.adaptiveFormats.mapNotNull { adaptiveFormat ->
-                    audioStreams.find { it.bitrate == adaptiveFormat.bitrate }?.let {
-                        adaptiveFormat.copy(
-                            url = it.url
-                        )
-                    }
-                }
+        // A response can be status OK yet carry no playable audio URL
+        // (SABR-only / PO-token formats have url == null). Accepting it made
+        // the player crash with NullPointerException on format.url!!.
+        // Only accept a client whose response has a direct audio URL, and
+        // strip unusable formats so no caller can pick one.
+        fun usable(response: PlayerResponse?): PlayerResponse? {
+            if (response == null || response.playabilityStatus.status != "OK") return null
+            val formats = response.streamingData?.adaptiveFormats
+                ?.filter { it.isAudio && !it.url.isNullOrBlank() }
+                ?: return null
+            if (formats.isEmpty()) return null
+            return response.copy(
+                streamingData = response.streamingData.copy(adaptiveFormats = formats)
             )
+        }
+
+        var lastResponse: PlayerResponse? = null
+        val attempts = mutableListOf<Pair<YouTubeClient, Boolean>>(
+            VISIONOS to false,
+            ANDROID_VR to false,
+            IOS to false,
+            ANDROID_MUSIC to false,
         )
+        if (this.cookie != null) attempts.add(ANDROID_MUSIC to true)
+        attempts.add(ANDROID to false)
+        for ((client, setLogin) in attempts) {
+            val response = tryPlayer(client, setLogin)
+            if (response != null) lastResponse = response
+            usable(response)?.let { return@runCatching it }
+        }
+
+        val safePlayerResponse = tryPlayer(TVHTML5)
+        if (safePlayerResponse != null) lastResponse = safePlayerResponse
+        if (safePlayerResponse != null && safePlayerResponse.playabilityStatus.status == "OK") {
+            val piped = runCatching {
+                val audioStreams = innerTube.pipedStreams(videoId).body<PipedResponse>().audioStreams
+                safePlayerResponse.copy(
+                    streamingData = safePlayerResponse.streamingData?.copy(
+                        adaptiveFormats = safePlayerResponse.streamingData.adaptiveFormats.mapNotNull { adaptiveFormat ->
+                            audioStreams.find { it.bitrate == adaptiveFormat.bitrate }?.let {
+                                adaptiveFormat.copy(url = it.url)
+                            }
+                        }
+                    )
+                )
+            }.getOrNull()
+            usable(piped)?.let { return@runCatching it }
+        }
+        // No client gave a playable stream: return the last response so the
+        // caller can show its reason, or a clear error if there was none.
+        lastResponse ?: throw IllegalStateException("No YouTube player response")
     }
 
     suspend fun next(endpoint: WatchEndpoint, continuation: String? = null): Result<NextResult> = runCatching {

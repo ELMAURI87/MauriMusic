@@ -18,6 +18,7 @@ data class Context(
         val osName: String? = null,
         val deviceMake: String? = null,
         val deviceModel: String? = null,
+        val androidSdkVersion: Int? = null,
     )
 
     @Serializable

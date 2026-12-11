@@ -24,9 +24,21 @@ android {
         applicationId = "com.mauridev.maurimusic"
         minSdk = 24
         targetSdk = 35
-        versionCode = 32
-        versionName = "0.5.10-mauri.6"
+        versionCode = 33
+        versionName = "0.5.10-mauri.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    signingConfigs {
+        // Firma debug estable del proyecto (mauri.7): antes cada compilacion
+        // en GitHub generaba una clave debug distinta y Android no dejaba
+        // instalar encima sin desinstalar. Este keystore es solo debug,
+        // no es una clave de produccion.
+        getByName("debug") {
+            storeFile = file("maurimusic-debug.jks")
+            storePassword = "maurimusic-debug"
+            keyAlias = "maurimusic-debug"
+            keyPassword = "maurimusic-debug"
+        }
     }
     buildTypes {
         release {
