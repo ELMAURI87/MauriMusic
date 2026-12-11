@@ -22,11 +22,11 @@ android {
     compileSdk = 35
     buildToolsVersion = "35.0.0"
     defaultConfig {
-        applicationId = "com.zionhuang.music"
+        applicationId = "com.mauridev.maurimusic"
         minSdk = 24
         targetSdk = 35
-        versionCode = 26
-        versionName = "0.5.10"
+        versionCode = 29
+        versionName = "0.5.10-mauri.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -98,6 +98,12 @@ android {
     }
     lint {
         lintConfig = file("app/lint.xml")
+    }
+}
+
+android.applicationVariants.all {
+    outputs.all {
+        (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName = "MauriMusic.apk"
     }
 }
 

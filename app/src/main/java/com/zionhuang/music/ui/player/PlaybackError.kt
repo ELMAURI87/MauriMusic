@@ -21,6 +21,11 @@ fun PlaybackError(
     error: PlaybackException,
     retry: () -> Unit,
 ) {
+    val detail = listOf(error.errorCodeName) + generateSequence<Throwable>(error) { it.cause }
+        .mapNotNull { it.message }
+        .toList()
+    val errorText = detail.distinct().joinToString(": ")
+
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -37,7 +42,7 @@ fun PlaybackError(
         )
 
         Text(
-            text = error.cause?.cause?.message ?: stringResource(R.string.error_unknown),
+            text = errorText.ifEmpty { stringResource(R.string.error_unknown) },
             style = MaterialTheme.typography.bodyMedium
         )
     }

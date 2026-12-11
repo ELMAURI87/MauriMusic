@@ -3,46 +3,6 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:scaleX=".7"
-        android:scaleY=".7"
-        android:translateX="16.2"
-        android:translateY="16.2">
-        <path
-            android:fillColor="#7F000000"
-            android:pathData="M67.4,23.96l13.79,-2.43a6,6 0,0 1,2.08 11.82l-13.79,2.43z"
-            android:strokeWidth="0" />
-        <path
-            android:fillColor="#000000"
-            android:pathData="M20,76a10,10 0,1 0,20 0a10,10 0,1 0,-20 0z"
-            android:strokeWidth="0" />
-        <path
-            android:fillColor="#000000"
-            android:pathData="M34,36h6v40h-6z"
-            android:strokeWidth="0" />
-        <path
-            android:fillColor="#000000"
-            android:pathData="M53.73,26.47l13.79,-2.43l2.08,11.82l-13.79,2.43z"
-            android:strokeWidth="0" />
-        <path
-            android:fillColor="#000000"
-            android:pathData="M34,36a6,6 0,1 0,12 0a6,6 0,1 0,-12 0z"
-            android:strokeWidth="0" />
-        <path
-            android:fillColor="#000000"
-            android:pathData="M49,32.33a6,6 0,1 0,12 0a6,6 0,1 0,-12 0z"
-            android:strokeWidth="0" />
-        <path
-            android:fillColor="#000000"
-            android:pathData="M54,70a10,10 0,1 0,20 0a10,10 0,1 0,-20 0z"
-            android:strokeWidth="0" />
-        <path
-            android:fillColor="#000000"
-            android:pathData="M68,30h6v40h-6z"
-            android:strokeWidth="0" />
-        <path
-            android:fillColor="#000000"
-            android:pathData="M62,30a6,6 0,1 0,12 0a6,6 0,1 0,-12 0z"
-            android:strokeWidth="0" />
-    </group>
+    <path android:fillColor="#000000" android:pathData="M18,73 L18,38 L28,38 L40,59 L52,38 L62,38 L62,73 L52,73 L52,54 L40,73 L28,54 L28,73 Z" />
+    <path android:fillColor="#000000" android:pathData="M72,31 A7,7 0,1 0,86 31 A7,7 0,1 0,72 31 M77,38 L77,67 A7,7 0,1 1,67,73 L67,64 A16,16 0,1 0,86,51 L86,38 Z" />
 </vector>
