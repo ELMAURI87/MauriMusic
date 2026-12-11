@@ -44,19 +44,28 @@ fun InnerTuneTheme(
         }
     }
 
+    // MauriMusic 3D: azul noche profundo, cian luminoso, dorado y esmeralda
+    // del logo, con contraste alto para texto blanco sobre superficies azules.
     val mauriScheme = colorScheme.copy(
-        primary = Color(0xFF00C2FF), onPrimary = Color(0xFF00131F),
-        primaryContainer = Color(0xFF0B3D91), onPrimaryContainer = Color.White,
+        primary = Color(0xFF19D3FF), onPrimary = Color(0xFF001018),
+        primaryContainer = Color(0xFF0E4FA8), onPrimaryContainer = Color.White,
+        inversePrimary = Color(0xFF005B7A),
         secondary = Color(0xFFFFC44D), onSecondary = Color(0xFF241600),
-        secondaryContainer = Color(0xFF123A6D), onSecondaryContainer = Color.White,
+        secondaryContainer = Color(0xFF17457F), onSecondaryContainer = Color(0xFFFFE9B8),
         tertiary = Color(0xFF2EE6A8), onTertiary = Color(0xFF00251A),
-        background = Color(0xFF030B1A), onBackground = Color.White,
-        surface = Color(0xFF071633), onSurface = Color.White,
-        surfaceVariant = Color(0xFF0B2450), onSurfaceVariant = Color(0xFFCFE8FF),
-        surfaceContainer = Color(0xFF0A1F42), surfaceContainerHigh = Color(0xFF102B57),
-        surfaceContainerHighest = Color(0xFF16366B), surfaceContainerLow = Color(0xFF06142E),
-        surfaceContainerLowest = Color(0xFF030B1A), surfaceBright = Color(0xFF1B4485),
-        surfaceDim = Color(0xFF04102A), outline = Color(0xFF35C4FF), outlineVariant = Color(0xFF1E4E8A)
+        tertiaryContainer = Color(0xFF0B4A3A), onTertiaryContainer = Color(0xFFC8FFE9),
+        background = Color(0xFF020A1C), onBackground = Color.White,
+        surface = Color(0xFF071A3D), onSurface = Color.White,
+        surfaceVariant = Color(0xFF0D2D63), onSurfaceVariant = Color(0xFFD9EFFF),
+        surfaceTint = Color(0xFF19D3FF),
+        inverseSurface = Color(0xFFE8F6FF), inverseOnSurface = Color(0xFF06204A),
+        error = Color(0xFFFF7A7A), onError = Color(0xFF2B0000),
+        errorContainer = Color(0xFF5C1414), onErrorContainer = Color(0xFFFFD9D9),
+        surfaceContainer = Color(0xFF0A2350), surfaceContainerHigh = Color(0xFF12336E),
+        surfaceContainerHighest = Color(0xFF1A448C), surfaceContainerLow = Color(0xFF061633),
+        surfaceContainerLowest = Color(0xFF020A1C), surfaceBright = Color(0xFF2456A8),
+        surfaceDim = Color(0xFF030F28), outline = Color(0xFF4FD8FF), outlineVariant = Color(0xFF2A5FA8),
+        scrim = Color(0xFF00040F)
     )
     MaterialTheme(
         colorScheme = mauriScheme,

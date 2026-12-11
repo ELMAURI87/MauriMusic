@@ -491,6 +491,46 @@ object YouTube {
         lastResponse ?: throw IllegalStateException("No YouTube player response")
     }
 
+    /**
+     * Player para vídeo: misma ruta de clientes que [player] (mauri.7), pero
+     * acepta respuestas con formato muxed (audio+vídeo) o con vídeo y audio
+     * adaptativos separados, siempre con URL directa. Sin URLs nulas.
+     */
+    suspend fun videoPlayer(videoId: String): Result<PlayerResponse> = runCatching {
+        suspend fun tryPlayer(client: YouTubeClient, setLogin: Boolean = false): PlayerResponse? = runCatching {
+            innerTube.player(client, videoId, null, setLogin).body<PlayerResponse>()
+        }.getOrNull()
+
+        fun usable(response: PlayerResponse?): PlayerResponse? {
+            if (response == null || response.playabilityStatus.status != "OK") return null
+            val data = response.streamingData ?: return null
+            val muxed = data.formats.orEmpty().filter { !it.isAudio && !it.url.isNullOrBlank() }
+            val adaptive = data.adaptiveFormats.filter { !it.url.isNullOrBlank() }
+            val hasVideo = adaptive.any { !it.isAudio }
+            val hasAudio = adaptive.any { it.isAudio }
+            if (muxed.isEmpty() && !(hasVideo && hasAudio)) return null
+            return response.copy(
+                streamingData = data.copy(formats = muxed, adaptiveFormats = adaptive)
+            )
+        }
+
+        var lastResponse: PlayerResponse? = null
+        val attempts = mutableListOf<Pair<YouTubeClient, Boolean>>(
+            VISIONOS to false,
+            ANDROID_VR to false,
+            IOS to false,
+            ANDROID_MUSIC to false,
+        )
+        if (this.cookie != null) attempts.add(ANDROID_MUSIC to true)
+        attempts.add(ANDROID to false)
+        for ((client, setLogin) in attempts) {
+            val response = tryPlayer(client, setLogin)
+            if (response != null) lastResponse = response
+            usable(response)?.let { return@runCatching it }
+        }
+        lastResponse ?: throw IllegalStateException("No YouTube player response")
+    }
+
     suspend fun next(endpoint: WatchEndpoint, continuation: String? = null): Result<NextResult> = runCatching {
         val response = innerTube.next(WEB_REMIX, endpoint.videoId, endpoint.playlistId, endpoint.playlistSetVideoId, endpoint.index, endpoint.params, continuation).body<NextResponse>()
         val title = response.contents.singleColumnMusicWatchNextResultsRenderer.tabbedRenderer.watchNextTabbedResultsRenderer.tabs[0].tabRenderer.content?.musicQueueRenderer?.header?.musicQueueHeaderRenderer?.subtitle?.runs?.firstOrNull()?.text

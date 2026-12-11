@@ -42,6 +42,9 @@ fun NavGraphBuilder.navigationBuilder(
     composable(Screens.Home.route) {
         HomeScreen(navController)
     }
+    composable(Screens.Videos.route) {
+        VideosScreen(navController)
+    }
     composable(Screens.Songs.route) {
         LibrarySongsScreen(navController)
     }

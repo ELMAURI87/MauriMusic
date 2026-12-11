@@ -308,6 +308,7 @@ class MainActivity : ComponentActivity() {
                         Screens.Artists.route,
                         Screens.Albums.route,
                         Screens.Playlists.route,
+                        Screens.Videos.route,
                         "settings"
                     )
 
@@ -699,6 +700,9 @@ class MainActivity : ComponentActivity() {
                         )
 
                         NavigationBar(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            tonalElevation = 12.dp,
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
                                 .offset {

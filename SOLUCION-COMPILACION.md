@@ -158,3 +158,30 @@ hay que desinstalar la MauriMusic Debug anterior **una sola vez** e instalar
 mauri.7. Desde mauri.7 en adelante todas comparten firma y se instalan encima
 sin desinstalar, conservando datos y ajustes. No borrar ni regenerar
 `app/maurimusic-debug.jks`: si se pierde, vuelve el problema.
+
+## mauri.8: diseño 3D contrastado y apartado Vídeos (2026-12-12)
+
+Mauricio confirmó que mauri.7 ya funciona («Excelente») y pidió diseño
+profesional 3D muy estético con colores contrastados, y un apartado para
+buscar y reproducir vídeos usando la misma información de búsqueda.
+
+- Diseño: paleta azul noche/cian luminoso/dorado/esmeralda del logo con
+  contraste alto (texto blanco sobre superficies azules, texto oscuro sobre
+  cian/dorado) en `Theme.kt`; componentes reutilizables `Mauri3DCard` y
+  `Mauri3DButton` (degradado, brillo, borde cian, sombra con volumen) en
+  `ui/component/Mauri3D.kt`; barra inferior con superficie azul elevada y
+  mini reproductor con degradado, borde cian, sombra y esquinas redondeadas.
+- Vídeos: nueva pestaña «Vídeos» en la navegación principal
+  (`Screens.Videos`, ruta `videos`, pantalla `VideosScreen.kt`). Busca con
+  `YouTube.search(query, FILTER_VIDEO)` (el filtro Vídeos que ya existía en
+  InnerTube) y muestra miniatura, título, canal/artista y duración en
+  tarjetas 3D. Al tocar un vídeo se reproduce dentro de la app con ExoPlayer
+  y `SurfaceView`, controles play/pausa, barra de progreso, cerrar y pantalla
+  completa (apaisado). La música se pausa al empezar el vídeo.
+- Streams de vídeo: nuevo `YouTube.videoPlayer()` en InnerTube, misma ruta de
+  clientes que mauri.7 (VISIONOS, ANDROID_VR, IOS, ANDROID_MUSIC, ANDROID),
+  aceptando solo respuestas OK con URL directa: formato muxed audio+vídeo
+  (hasta 720p) o vídeo+audio adaptativos unidos con `MergingMediaSource`.
+  Sin URLs nulas, sin NPE y sin Firebase.
+- Versión 0.5.10-mauri.8, versionCode 34. Firma debug estable de mauri.7 sin
+  cambios (`app/maurimusic-debug.jks`): se instala encima de mauri.7.
