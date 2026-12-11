@@ -1,0 +1,48 @@
+# MauriMusic — cómo se solucionó la compilación en GitHub (2026-12-11)
+
+Versión compilada: **0.5.10-mauri.3** (versionCode 29), logo hexagonal y pantalla de inicio nuevos.
+Repo: `ELMAURI87/MauriMusic`, rama `maurimusic-custom`, workflow `.github/workflows/build.yml` («Build debug APK»).
+Ejecución que funcionó: run 48883071086, commit `97b85f7`, artefacto `app` con `MauriMusic.apk` (93.973.512 bytes, MD5 `ce80d3c139ddafc94c634d49f1951a30`, firma v2 verificada, paquete `com.mauridev.maurimusic.debug`).
+
+## Causas de los fallos (ninguna era del logo ni de la pantalla de inicio)
+
+1. **Token de GitHub sin escritura.** El token fine-grained leía el repo pero devolvía
+   `403 Resource not accessible by personal access token` al subir. Solución: en el token,
+   Repository access = solo `MauriMusic` y en **Repository permissions** (no Account):
+   **Contents: Read and write** y **Actions: Read and write**, regenerar y pegar el nuevo
+   solo en el enlace seguro. Ojo: cambiar archivos de `.github/workflows/` exige además el
+   permiso **Workflows: Read and write**; sin él, subir un workflow da 403 al crear el tree.
+2. **`Malformed root json` en `processFossDebugGoogleServices`** (run 48880493803).
+   El workflow decodifica el secreto `GOOGLE_SERVICES` sobre `app/google-services.json`;
+   como el secreto está vacío/no válido, el archivo quedaba vacío y el plugin de Google
+   Services (activo porque `assembleDebug` cuenta como build «full») fallaba.
+   Solución aplicada: se añadió al repo un `app/google-services.json` de relleno válido
+   (proyecto `maurimusic-placeholder`, paquetes `com.mauridev.maurimusic` y
+   `com.mauridev.maurimusic.debug`). Si algún día se configura el secreto real en base64,
+   el paso de decodificación lo **añade** al final del archivo: conviene entonces borrar el
+   de relleno o cambiar el `>>` por `>` en el workflow (requiere permiso Workflows).
+   Nota: con el JSON de relleno, Firebase Analytics/Crashlytics no reportan a un proyecto real.
+3. **`Failed to read key debug from store ... Tag number over 30 is not supported`**
+   en `packageFullDebug` (run 48881085899, el del correo a Mauricio, commit `573a112`).
+   El secreto `KEYSTORE` tampoco es un keystore válido y el workflow forzaba firmar el
+   debug con `app/music-debug.jks` mediante variables de entorno en `app/build.gradle.kts`.
+   Solución aplicada: se quitó el bloque `signingConfigs.debug` que leía esas variables;
+   ahora se firma con el keystore debug estándar que genera Android. Consecuencia: esta APK
+   debug tiene otra firma que builds anteriores con keystore propio; si ya había una debug
+   instalada con otra firma, hay que desinstalarla antes. No afecta a una futura release.
+4. **Fallo transitorio de resolución de plugins** (run 48882701379): Hilt no se encontró en
+   los repositorios. Se relanzó el mismo commit sin cambios y compiló.
+
+Los avisos de Node 20 / setup-java v4 obsoletos son solo advertencias, no la causa.
+
+## Cómo compilar la próxima vez
+
+1. Subir los cambios a la rama `maurimusic-custom` (push con un token con Contents write,
+   o desde la web de GitHub). El push por API con token no disparó el workflow en esta
+   ocasión; lanzarlo a mano: Actions → «Build debug APK» → Run workflow → rama
+   `maurimusic-custom`, o por API `POST /actions/workflows/<id>/dispatches` con
+   `{"ref":"maurimusic-custom"}` (necesita Actions write).
+2. Esperar el run (unos 9 minutos: `assembleDebug lintFullDebug testFullDebugUnitTest`).
+3. Descargar el artefacto `app` y verificar la APK (badging, firma, MD5) antes de entregar.
+4. Recordar: es build **debug** (paquete `com.mauridev.maurimusic.debug`, etiqueta
+   «MauriMusic Debug»), se instala junto a la versión normal sin pisarla.
