@@ -153,6 +153,7 @@ dependencies {
 
     coreLibraryDesugaring(libs.desugaring)
 
+    "fullImplementation"("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
     "fullImplementation"(libs.mlkit.language.id)
     "fullImplementation"(libs.mlkit.translate)
     "fullImplementation"(libs.opencc4j)

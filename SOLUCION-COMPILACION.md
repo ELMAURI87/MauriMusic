@@ -105,3 +105,5 @@ Arreglo en **0.5.10-mauri.6** (versionCode 32), eliminación completa y reversib
   búsqueda y reproducción no pueden romperse por Firebase.
 - Para reactivar Firebase algún día: restaurar plugins y dependencias,
   poner el secreto real `GOOGLE_SERVICES` y quitar este arreglo.
+
+- Nota mauri.6: al quitar Firebase, `TranslationHelper` (ML Kit) perdió la dependencia transitiva `kotlinx-coroutines-play-services` (`kotlinx.coroutines.tasks.await`); se añadió explícita en `fullImplementation`.
