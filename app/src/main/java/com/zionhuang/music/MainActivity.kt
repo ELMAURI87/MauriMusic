@@ -66,6 +66,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
@@ -782,9 +783,9 @@ class MainActivity : ComponentActivity() {
                     }
 
                     // Pantalla de inicio MauriMusic: imagen completa breve al abrir
-                    var showSplash by rememberSaveable { mutableStateOf(true) }
+                    var showSplash by remember { mutableStateOf(true) }
                     LaunchedEffect(Unit) {
-                        delay(1800)
+                        delay(2500)
                         showSplash = false
                     }
                     AnimatedVisibility(
@@ -794,6 +795,7 @@ class MainActivity : ComponentActivity() {
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
+                                .zIndex(10f)
                                 .background(Color(0xFF030B1A)),
                             contentAlignment = Alignment.Center
                         ) {

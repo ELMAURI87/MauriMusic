@@ -25,45 +25,57 @@ import kotlin.collections.set
 
 @HiltViewModel
 class OnlineSearchViewModel @Inject constructor(
-    @ApplicationContext context: Context,
+    @ApplicationContext private val context: Context,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     val query = savedStateHandle.get<String>("query")!!
     val filter = MutableStateFlow<YouTube.SearchFilter?>(null)
     var summaryPage by mutableStateOf<SearchSummaryPage?>(null)
+    var searchError by mutableStateOf<String?>(null)
+        private set
     val viewStateMap = mutableStateMapOf<String, ItemsPage?>()
 
     init {
         viewModelScope.launch {
-            filter.collect { filter ->
-                if (filter == null) {
-                    if (summaryPage == null) {
-                        YouTube.searchSummary(query)
-                            .onSuccess {
-                                summaryPage = it.filterExplicit(context.dataStore.get(HideExplicitKey, false))
-                            }
-                            .onFailure {
-                                reportException(it)
-                            }
-                    }
-                } else {
-                    if (viewStateMap[filter.value] == null) {
-                        YouTube.search(query, filter)
-                            .onSuccess { result ->
-                                viewStateMap[filter.value] = ItemsPage(
-                                    result.items
-                                        .distinctBy { it.id }
-                                        .filterExplicit(context.dataStore.get(HideExplicitKey, false)),
-                                    result.continuation
-                                )
-                            }
-                            .onFailure {
-                                reportException(it)
-                            }
-                    }
-                }
-            }
+            filter.collect { load(it) }
         }
+    }
+
+    private suspend fun load(filter: YouTube.SearchFilter?) {
+        if (filter == null) {
+            if (summaryPage == null) {
+                YouTube.searchSummary(query)
+                    .onSuccess {
+                        searchError = null
+                        summaryPage = it.filterExplicit(context.dataStore.get(HideExplicitKey, false))
+                    }
+                    .onFailure {
+                        searchError = it.message ?: it.javaClass.simpleName
+                        reportException(it)
+                    }
+            }
+        } else if (viewStateMap[filter.value] == null) {
+            YouTube.search(query, filter)
+                .onSuccess { result ->
+                    searchError = null
+                    viewStateMap[filter.value] = ItemsPage(
+                        result.items.distinctBy { it.id }
+                            .filterExplicit(context.dataStore.get(HideExplicitKey, false)),
+                        result.continuation
+                    )
+                }
+                .onFailure {
+                    searchError = it.message ?: it.javaClass.simpleName
+                    reportException(it)
+                }
+        }
+    }
+
+    fun retry() {
+        searchError = null
+        summaryPage = null
+        viewStateMap.clear()
+        viewModelScope.launch { load(filter.value) }
     }
 
     fun loadMore() {

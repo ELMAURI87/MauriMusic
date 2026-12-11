@@ -32,10 +32,10 @@ data class YouTubeClient(
     companion object {
         private const val REFERER_YOUTUBE_MUSIC = "https://music.youtube.com/"
 
-        private const val USER_AGENT_WEB = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
-        private const val USER_AGENT_ANDROID = "com.google.android.youtube/19.44.33 (Linux; U; Android 11) gzip"
+        private const val USER_AGENT_WEB = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        private const val USER_AGENT_ANDROID = "com.google.android.youtube/21.03.38 (Linux; U; Android 11) gzip"
         private const val USER_AGENT_ANDROID_MUSIC = "com.google.android.apps.youtube.music/7.27.52 (Linux; U; Android 11) gzip"
-        private const val USER_AGENT_IOS = "com.google.ios.youtube/19.45.4 (iPhone16,2; U; CPU iOS 18_1_0 like Mac OS X;)"
+        private const val USER_AGENT_IOS = "com.google.ios.youtube/21.03.1 (iPhone16,2; U; CPU iOS 18_1_0 like Mac OS X;)"
         private const val USER_AGENT_VISIONOS = "com.google.ios.youtube/1.02 (RealityDevice17,1; U; visionOS 2_3)"
 
         val VISIONOS = YouTubeClient(
@@ -60,7 +60,7 @@ data class YouTubeClient(
 
         val ANDROID = YouTubeClient(
             clientName = "ANDROID",
-            clientVersion = "19.44.33",
+            clientVersion = "21.03.38",
             api_key = "AIzaSyA8eiZmM1FaDVjRy-df2KTyQ_vz_yYM39w",
             userAgent = USER_AGENT_ANDROID,
             osVersion = "11"
@@ -68,14 +68,14 @@ data class YouTubeClient(
 
         val WEB = YouTubeClient(
             clientName = "WEB",
-            clientVersion = "2.20241015.01.00",
+            clientVersion = "2.20260213.00.00",
             api_key = "AIzaSyC9XL3ZjWddXya6X74dJoCTL-WEYFDNX3",
             userAgent = USER_AGENT_WEB
         )
 
         val WEB_REMIX = YouTubeClient(
             clientName = "WEB_REMIX",
-            clientVersion = "1.20241015.01.00",
+            clientVersion = "1.20260213.01.00",
             api_key = "AIzaSyC9XL3ZjWddXya6X74dJoCTL-WEYFDNX30",
             userAgent = USER_AGENT_WEB,
             referer = REFERER_YOUTUBE_MUSIC
@@ -90,7 +90,7 @@ data class YouTubeClient(
 
         val IOS = YouTubeClient(
             clientName = "IOS",
-            clientVersion = "19.45.4",
+            clientVersion = "21.03.1",
             api_key = "AIzaSyB-63vPrdThhKuerbB2N_l7Kwwcxj6yUAc",
             userAgent = USER_AGENT_IOS,
             osVersion = "18.1.0.22B83",

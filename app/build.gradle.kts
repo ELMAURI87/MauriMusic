@@ -25,8 +25,8 @@ android {
         applicationId = "com.mauridev.maurimusic"
         minSdk = 24
         targetSdk = 35
-        versionCode = 30
-        versionName = "0.5.10-mauri.4"
+        versionCode = 31
+        versionName = "0.5.10-mauri.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

@@ -14,7 +14,9 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Button
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -215,7 +217,16 @@ fun OnlineSearchResult(
             }
         }
 
-        if (searchFilter == null && searchSummary == null || searchFilter != null && itemsPage == null) {
+        if (viewModel.searchError != null) {
+            item {
+                EmptyPlaceholder(
+                    icon = R.drawable.search,
+                    text = "No se pudo buscar: ${viewModel.searchError}",
+                    modifier = Modifier.animateItem()
+                )
+                Button(onClick = { viewModel.retry() }) { Text("Reintentar") }
+            }
+        } else if (searchFilter == null && searchSummary == null || searchFilter != null && itemsPage == null) {
             item {
                 ShimmerHost {
                     repeat(8) {

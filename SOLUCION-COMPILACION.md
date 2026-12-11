@@ -74,3 +74,9 @@ Arreglo en **0.5.10-mauri.4** (versionCode 30), mínimo y reversible:
 Si mauri.4 siguiera cerrando, pedir a Mauricio captura del mensaje de
 cierre y si llega a verse la pantalla de inicio (logo) antes de cerrarse;
 con eso se acota si el fallo es antes o después de la primera pantalla.
+
+## mauri.5: splash no visible y búsqueda sin resultados
+
+- Splash: la capa Compose dependía de `rememberSaveable` (podía restaurarse ya oculta) y solo existía tras componer la UI principal. Ahora el fondo de ventana (`@drawable/splash_window`, imagen completa sobre azul noche) se ve desde el primer instante, y la capa Compose usa `remember`, `zIndex(10f)` y 2,5 s con fundido.
+- Búsqueda: los clientes InnerTube eran de oct/nov 2024 (WEB_REMIX 1.20241015). Actualizados WEB_REMIX 1.20260213.01.00, WEB 2.20260213.00.00, ANDROID 21.03.38 e IOS 21.03.1. Locale con respaldo gl=ES/hl=es si el sistema no da país/idioma. Los errores de búsqueda ya no son silenciosos: se muestra «No se pudo buscar: …» con botón Reintentar, y un resumen vacío ya no provoca NPE.
+- Si aun así no encuentra: iniciar sesión en Ajustes de la app y revisar país de contenido en Ajustes > Contenido; YouTube puede exigir sesión/PO token según región/IP.
