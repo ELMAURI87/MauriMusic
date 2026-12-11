@@ -61,7 +61,8 @@ cierre antes de pintar la primera pantalla; el splash (JPEG 1200×1200 en
 `drawable-nodpi`) y el tema azul noche se revisaron y no presentan causa.
 
 Arreglo en **0.5.10-mauri.4** (versionCode 30), mínimo y reversible:
-- `AndroidManifest.xml`: meta-data que desactivan la recogida de
+- `app/src/full/AndroidManifest.xml` (solo variante full; en el manifiesto
+  principal el lint falla con MissingClass en la variante foss): meta-data que desactivan la recogida de
   Analytics/Crashlytics/Performance y `tools:node="remove"` sobre
   `FirebaseInitProvider` y `AppMeasurementInitProvider`, para que Firebase
   no se auto-inicialice con el proyecto de relleno.

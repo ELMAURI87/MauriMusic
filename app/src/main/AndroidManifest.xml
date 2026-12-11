@@ -32,30 +32,6 @@
         <uses-library
             android:name="org.apache.http.legacy"
             android:required="false" />
-        <!-- Firebase con google-services.json de relleno: sin auto-inicio ni
-             recogida de datos, para que un proyecto no real no tumbe la app
-             al arrancar. Quitar esto si se configura el secreto real. -->
-        <meta-data
-            android:name="firebase_analytics_collection_deactivated"
-            android:value="true" />
-        <meta-data
-            android:name="firebase_crashlytics_collection_enabled"
-            android:value="false" />
-        <meta-data
-            android:name="firebase_performance_collection_deactivated"
-            android:value="true" />
-        <meta-data
-            android:name="firebase_data_collection_default_enabled"
-            android:value="false" />
-        <provider
-            android:name="com.google.firebase.provider.FirebaseInitProvider"
-            android:authorities="${applicationId}.firebaseinitprovider"
-            tools:node="remove" />
-        <provider
-            android:name="com.google.android.gms.measurement.AppMeasurementInitProvider"
-            android:authorities="${applicationId}.measurementinitprovider"
-            tools:node="remove" />
-
 
         <activity
             android:name=".MainActivity"
