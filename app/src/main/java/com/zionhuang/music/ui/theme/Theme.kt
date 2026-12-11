@@ -4,7 +4,10 @@ import android.graphics.Bitmap
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -41,8 +44,23 @@ fun InnerTuneTheme(
         }
     }
 
+    val mauriScheme = colorScheme.copy(
+        primary = Color(0xFF00C2FF), onPrimary = Color(0xFF00131F),
+        primaryContainer = Color(0xFF0B3D91), onPrimaryContainer = Color.White,
+        secondary = Color(0xFFFFC44D), onSecondary = Color(0xFF241600),
+        secondaryContainer = Color(0xFF123A6D), onSecondaryContainer = Color.White,
+        tertiary = Color(0xFF2EE6A8), onTertiary = Color(0xFF00251A),
+        background = Color(0xFF030B1A), onBackground = Color.White,
+        surface = Color(0xFF071633), onSurface = Color.White,
+        surfaceVariant = Color(0xFF0B2450), onSurfaceVariant = Color(0xFFCFE8FF),
+        surfaceContainer = Color(0xFF0A1F42), surfaceContainerHigh = Color(0xFF102B57),
+        surfaceContainerHighest = Color(0xFF16366B), surfaceContainerLow = Color(0xFF06142E),
+        surfaceContainerLowest = Color(0xFF030B1A), surfaceBright = Color(0xFF1B4485),
+        surfaceDim = Color(0xFF04102A), outline = Color(0xFF35C4FF), outlineVariant = Color(0xFF1E4E8A)
+    )
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = mauriScheme,
+        shapes = Shapes(extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(14.dp), medium = RoundedCornerShape(20.dp), large = RoundedCornerShape(28.dp), extraLarge = RoundedCornerShape(36.dp)),
         typography = MaterialTheme.typography,
         content = content
     )
