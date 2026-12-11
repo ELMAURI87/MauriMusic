@@ -26,6 +26,7 @@
         <provider
             android:name="com.google.android.gms.measurement.AppMeasurementInitProvider"
             android:authorities="${applicationId}.measurementinitprovider"
+            tools:ignore="MissingClass"
             tools:node="remove" />
     </application>
 
