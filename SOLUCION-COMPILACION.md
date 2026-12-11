@@ -81,3 +81,27 @@ con eso se acota si el fallo es antes o después de la primera pantalla.
 - Búsqueda: los clientes InnerTube eran de oct/nov 2024 (WEB_REMIX 1.20241015). Actualizados WEB_REMIX 1.20260213.01.00, WEB 2.20260213.00.00, ANDROID 21.03.38 e IOS 21.03.1. Locale con respaldo gl=ES/hl=es si el sistema no da país/idioma. Los errores de búsqueda ya no son silenciosos: se muestra «No se pudo buscar: …» con botón Reintentar, y un resumen vacío ya no provoca NPE.
 - Si aun así no encuentra: iniciar sesión en Ajustes de la app y revisar país de contenido en Ajustes > Contenido; YouTube puede exigir sesión/PO token según región/IP.
 - Diseño 3D mauri.5: tema azul noche forzado en Theme.kt (superficies azules con volumen por contenedores, primario cian, secundario dorado, terciario esmeralda, esquinas redondeadas grandes), créditos «Creado por Mauricio Flores» en Acerca de. El primer intento falló en AAPT por color literal en layer-list; se usa shape rectangle con solid.
+
+## mauri.6: búsqueda rota por Firebase Performance (2026-12-11)
+
+Mauricio buscó «tego» en mauri.5 y la app mostró «No se pudo buscar:
+com.google.firebase.perf.config.RemoteConfigManager». Causa raíz: el plugin
+`com.google.firebase.firebase-perf` instrumenta el bytecode de OkHttp; cada
+petición de red (búsqueda InnerTube) llamaba a Firebase Performance, que sin
+Firebase inicializado (auto-inicio desactivado en mauri.4 y
+google-services.json de relleno) lanzaba el error y tumbaba la búsqueda.
+
+Arreglo en **0.5.10-mauri.6** (versionCode 32), eliminación completa y reversible:
+- `app/build.gradle.kts`: ya no se aplican los plugins google-services,
+  crashlytics ni firebase-perf, y se quitaron las dependencias
+  `fullImplementation` de Firebase (bom, analytics, crashlytics, config, perf).
+  ML Kit y OpenCC se quedan.
+- `build.gradle.kts` raíz: fuera los classpath de esos plugins.
+- `app/src/full/.../utils/Utils.kt`: `reportException` solo imprime en local.
+- Borrados `app/src/full/AndroidManifest.xml` (ya no hay providers que quitar)
+  y `app/google-services.json` de relleno (el workflow lo recrea desde el
+  secreto, pero sin plugin se ignora).
+- Resultado: ninguna clase `com.google.firebase` entra en la APK, así que
+  búsqueda y reproducción no pueden romperse por Firebase.
+- Para reactivar Firebase algún día: restaurar plugins y dependencias,
+  poner el secreto real `GOOGLE_SERVICES` y quitar este arreglo.

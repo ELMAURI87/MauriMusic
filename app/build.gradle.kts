@@ -11,11 +11,10 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
-if (isFullBuild && System.getenv("PULL_REQUEST") == null) {
-    apply(plugin = "com.google.gms.google-services")
-    apply(plugin = "com.google.firebase.crashlytics")
-    apply(plugin = "com.google.firebase.firebase-perf")
-}
+// Firebase eliminado (mauri.6): el plugin firebase-perf instrumentaba OkHttp
+// y llamaba a RemoteConfigManager en cada peticion, rompiendo la busqueda
+// con el google-services.json de relleno. Sin plugin ni dependencias,
+// ninguna clase com.google.firebase entra en la APK.
 
 android {
     namespace = "com.zionhuang.music"
@@ -25,8 +24,8 @@ android {
         applicationId = "com.mauridev.maurimusic"
         minSdk = 24
         targetSdk = 35
-        versionCode = 31
-        versionName = "0.5.10-mauri.5"
+        versionCode = 32
+        versionName = "0.5.10-mauri.6"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -154,11 +153,6 @@ dependencies {
 
     coreLibraryDesugaring(libs.desugaring)
 
-    "fullImplementation"(platform(libs.firebase.bom))
-    "fullImplementation"(libs.firebase.analytics)
-    "fullImplementation"(libs.firebase.crashlytics)
-    "fullImplementation"(libs.firebase.config)
-    "fullImplementation"(libs.firebase.perf)
     "fullImplementation"(libs.mlkit.language.id)
     "fullImplementation"(libs.mlkit.translate)
     "fullImplementation"(libs.opencc4j)
