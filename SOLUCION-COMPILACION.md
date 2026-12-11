@@ -46,3 +46,30 @@ Los avisos de Node 20 / setup-java v4 obsoletos son solo advertencias, no la cau
 3. Descargar el artefacto `app` y verificar la APK (badging, firma, MD5) antes de entregar.
 4. Recordar: es build **debug** (paquete `com.mauridev.maurimusic.debug`, etiqueta
    «MauriMusic Debug»), se instala junto a la versión normal sin pisarla.
+
+## Cierre inmediato al abrir v0.5.10-mauri.3 (2026-12-11) y arreglo en mauri.4
+
+Mauricio instaló la APK debug mauri.3 y se cerraba de inmediato al abrirla.
+No se pudo reproducir aquí (sin teléfono ni logcat), así que se corrigió la
+causa más probable introducida por nuestros cambios de compilación: la APK
+entregada es la variante **full**, que incluye Firebase
+(Analytics/Crashlytics/Perf/RemoteConfig) y se inicializa sola al arrancar
+(`FirebaseInitProvider`) con el `google-services.json` **de relleno**
+(proyecto `maurimusic-placeholder`, app id y API key inventados). Esa
+inicialización con un proyecto no real es el sospechoso principal de un
+cierre antes de pintar la primera pantalla; el splash (JPEG 1200×1200 en
+`drawable-nodpi`) y el tema azul noche se revisaron y no presentan causa.
+
+Arreglo en **0.5.10-mauri.4** (versionCode 30), mínimo y reversible:
+- `AndroidManifest.xml`: meta-data que desactivan la recogida de
+  Analytics/Crashlytics/Performance y `tools:node="remove"` sobre
+  `FirebaseInitProvider` y `AppMeasurementInitProvider`, para que Firebase
+  no se auto-inicialice con el proyecto de relleno.
+- `app/src/full/.../utils/Utils.kt`: `reportException` envuelto en
+  `runCatching`, para que Crashlytics sin inicializar nunca tumbe la app.
+- Si algún día se configura el secreto real `GOOGLE_SERVICES`, quitar el
+  bloque del manifiesto para reactivar Firebase.
+
+Si mauri.4 siguiera cerrando, pedir a Mauricio captura del mensaje de
+cierre y si llega a verse la pantalla de inicio (logo) antes de cerrarse;
+con eso se acota si el fallo es antes o después de la primera pantalla.
